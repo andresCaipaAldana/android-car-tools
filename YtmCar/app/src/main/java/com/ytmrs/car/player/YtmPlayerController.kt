@@ -389,9 +389,24 @@ class YtmPlayerController private constructor(context: Context) {
                         currentCodecBadge = "AAC-LC • 128 kbps"
                     } else {
                         val preferM4a = !libraryStore.hifiOpusEnabled
-                        val streamInfo = innerTube.resolveAudioStream(track.id, preferM4a = preferM4a)
-                        if (token != activeLoadToken) return@execute
-                        val local = downloadManager.fetchPlayableLocalAudio(track.id, streamInfo, streamCacheDir)
+                        var local: YtmDownloadManager.PlayableLocalAudio? = null
+                        var lastErr: Throwable? = null
+                        for (tier in 0..2) {
+                            if (token != activeLoadToken) return@execute
+                            val streamInfo = innerTube.resolveAudioStreamWithClient(track.id, preferM4a = preferM4a, clientTier = tier) ?: continue
+                            val attempt = runCatching {
+                                downloadManager.fetchPlayableLocalAudio(track.id, streamInfo, streamCacheDir)
+                            }
+                            if (attempt.isSuccess) {
+                                local = attempt.getOrThrow()
+                                break
+                            } else {
+                                lastErr = attempt.exceptionOrNull()
+                            }
+                        }
+                        if (local == null) {
+                            throw (lastErr ?: IllegalStateException("No se pudo obtener audio en ningún cliente"))
+                        }
                         if (token != activeLoadToken) return@execute
                         trimStreamCache(streamCacheDir, 70L * 1024L * 1024L)
                         localPath = local.file.absolutePath

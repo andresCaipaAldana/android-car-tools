@@ -564,38 +564,67 @@ class YtmInnerTubeClient(context: Context) {
     // ------------------------------------------------------------------ VISIONOS / IOS_PRODUCER Audio Stream Resolver
 
     /**
-     * Resolves direct unciphered googlevideo stream URL without any login or PO token (ytm-rs/src/innertube.rs).
-     * When [preferM4a] is true (used for downloads and hardware playback compatibility), picks AAC-LC itag 140 first.
+     * Resolves direct unciphered googlevideo stream URL without any login or PO token.
+     * Supports 3-tier client fallback: VISIONOS -> ANDROID_VR -> IOS_PRODUCER.
      */
     fun resolveAudioStream(videoId: String, preferM4a: Boolean = true): AudioStreamInfo {
-        ensureVisitorData()
-        val visionAttempt = runCatching {
-            val resp = callMobilePlayer(
-                videoId = videoId,
-                clientName = "VISIONOS",
-                clientId = "101",
-                clientVersion = "1.02",
-                ua = VISIONOS_UA,
-                deviceModel = "RealityDevice17,1",
-                osName = "visionOS",
-                osVersion = "26.5.23O471"
-            )
-            pickAudioStream(resp, preferM4a, VISIONOS_UA)
-        }
-        if (visionAttempt.isSuccess) return visionAttempt.getOrThrow()
+        return resolveAudioStreamWithClient(videoId, preferM4a, clientTier = 0)
+            ?: resolveAudioStreamWithClient(videoId, preferM4a, clientTier = 1)
+            ?: resolveAudioStreamWithClient(videoId, true, clientTier = 2)
+            ?: throw IllegalStateException("No se pudo resolver el stream de audio para $videoId")
+    }
 
-        // Fallback to IOS_PRODUCER (for Made-for-Kids or restricted tracks, just like innertube.rs#L119)
-        val iosResp = callMobilePlayer(
-            videoId = videoId,
-            clientName = "IOS_PRODUCER",
-            clientId = "92",
-            clientVersion = "0.147.945",
-            ua = IOS_PRODUCER_UA,
-            deviceModel = "iPhone16,2",
-            osName = "iPhone",
-            osVersion = "18.3.2.22D82"
-        )
-        return pickAudioStream(iosResp, true, IOS_PRODUCER_UA)
+    fun resolveAudioStreamWithClient(videoId: String, preferM4a: Boolean, clientTier: Int): AudioStreamInfo? {
+        ensureVisitorData()
+        return runCatching {
+            when (clientTier) {
+                0 -> {
+                    val resp = callMobilePlayer(
+                        videoId = videoId,
+                        clientName = "VISIONOS",
+                        clientId = "101",
+                        clientVersion = "1.02",
+                        ua = VISIONOS_UA,
+                        deviceMake = "Apple",
+                        deviceModel = "RealityDevice17,1",
+                        osName = "visionOS",
+                        osVersion = "26.5.23O471"
+                    )
+                    pickAudioStream(resp, preferM4a, VISIONOS_UA)
+                }
+                1 -> {
+                    val vrVersion = "1.73.21"
+                    val vrUa = "com.google.android.apps.youtube.vr.pico/$vrVersion (Linux; U; Android 10; A8110 Build/QKQ1) gzip"
+                    val resp = callMobilePlayer(
+                        videoId = videoId,
+                        clientName = "ANDROID_VR",
+                        clientId = "28",
+                        clientVersion = vrVersion,
+                        ua = vrUa,
+                        deviceMake = "Pico",
+                        deviceModel = "A8110",
+                        osName = "Android",
+                        osVersion = "10",
+                        androidSdkVersion = 29
+                    )
+                    pickAudioStream(resp, preferM4a, vrUa)
+                }
+                else -> {
+                    val resp = callMobilePlayer(
+                        videoId = videoId,
+                        clientName = "IOS_PRODUCER",
+                        clientId = "92",
+                        clientVersion = "0.147.945",
+                        ua = IOS_PRODUCER_UA,
+                        deviceMake = "Apple",
+                        deviceModel = "iPhone16,2",
+                        osName = "iPhone",
+                        osVersion = "18.3.2.22D82"
+                    )
+                    pickAudioStream(resp, true, IOS_PRODUCER_UA)
+                }
+            }
+        }.getOrNull()
     }
 
     private fun callMobilePlayer(
@@ -604,19 +633,22 @@ class YtmInnerTubeClient(context: Context) {
         clientId: String,
         clientVersion: String,
         ua: String,
+        deviceMake: String,
         deviceModel: String,
         osName: String,
-        osVersion: String
+        osVersion: String,
+        androidSdkVersion: Int? = null
     ): JSONObject {
         val body = JSONObject().apply {
             put("context", JSONObject().put("client", JSONObject().apply {
                 put("clientName", clientName)
                 put("clientVersion", clientVersion)
-                put("deviceMake", "Apple")
+                put("deviceMake", deviceMake)
                 put("deviceModel", deviceModel)
                 put("userAgent", ua)
                 put("osName", osName)
                 put("osVersion", osVersion)
+                if (androidSdkVersion != null) put("androidSdkVersion", androidSdkVersion)
                 put("hl", "en")
                 put("gl", "US")
                 if (visitorData.isNotBlank()) put("visitorData", visitorData)

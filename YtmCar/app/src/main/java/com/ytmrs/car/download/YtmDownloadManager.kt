@@ -156,40 +156,50 @@ class YtmDownloadManager(
                 }
                 val baseName = sanitizeFileName("${track.artist} - ${track.title}")
 
-                // Step 1: Resolve direct VISIONOS / IOS_PRODUCER stream (prefer AAC M4A)
+                // Step 1 & 2: Resolve & download audio with 3-tier client fallback (VISIONOS -> ANDROID_VR -> IOS_PRODUCER)
                 updateProgress(track.id, 5)
-                val streamInfo = innerTube.resolveAudioStream(track.id, preferM4a = true)
-
-                // Step 2: Download audio via fast ranged chunks, or HLS AAC-LC segments when YouTube caps progressive at 1 MiB
                 val rawTemp = File(targetFolder, ".${track.id}.raw.aac")
-                val usedHls = if (streamInfo.preferHls && !streamInfo.hlsAudioPlaylistUrl.isNullOrBlank()) {
-                    downloadHlsSegments(streamInfo.hlsAudioPlaylistUrl, streamInfo.userAgent, rawTemp) { pct ->
-                        updateProgress(track.id, 5 + (pct * 67) / 100)
-                    }
-                    true
-                } else {
-                    try {
-                        downloadRangedStream(
-                            url = streamInfo.url,
-                            ua = streamInfo.userAgent,
-                            expectedBytes = streamInfo.sizeBytes,
-                            dest = rawTemp
-                        ) { pct ->
-                            updateProgress(track.id, 5 + (pct * 67) / 100)
-                        }
-                        false
-                    } catch (e: Exception) {
-                        val hlsUrl = streamInfo.hlsAudioPlaylistUrl
-                        if (!hlsUrl.isNullOrBlank()) {
-                            downloadHlsSegments(hlsUrl, streamInfo.userAgent, rawTemp) { pct ->
+                var streamInfo: com.ytmrs.car.model.AudioStreamInfo? = null
+                var usedHls = false
+                var lastErr: Throwable? = null
+                for (tier in 0..2) {
+                    val candidate = innerTube.resolveAudioStreamWithClient(track.id, preferM4a = true, clientTier = tier) ?: continue
+                    val ok = runCatching {
+                        if (candidate.preferHls && !candidate.hlsAudioPlaylistUrl.isNullOrBlank()) {
+                            downloadHlsSegments(candidate.hlsAudioPlaylistUrl, candidate.userAgent, rawTemp) { pct ->
                                 updateProgress(track.id, 5 + (pct * 67) / 100)
                             }
-                            true
+                            usedHls = true
                         } else {
-                            throw e
+                            try {
+                                downloadRangedStream(
+                                    url = candidate.url,
+                                    ua = candidate.userAgent,
+                                    expectedBytes = candidate.sizeBytes,
+                                    dest = rawTemp
+                                ) { pct ->
+                                    updateProgress(track.id, 5 + (pct * 67) / 100)
+                                }
+                                usedHls = false
+                            } catch (e: Exception) {
+                                val hlsUrl = candidate.hlsAudioPlaylistUrl
+                                if (!hlsUrl.isNullOrBlank()) {
+                                    downloadHlsSegments(hlsUrl, candidate.userAgent, rawTemp) { pct ->
+                                        updateProgress(track.id, 5 + (pct * 67) / 100)
+                                    }
+                                    usedHls = true
+                                } else {
+                                    throw e
+                                }
+                            }
                         }
+                        streamInfo = candidate
                     }
+                    if (ok.isSuccess && streamInfo != null) break
+                    lastErr = ok.exceptionOrNull()
+                    rawTemp.delete()
                 }
+                val resolvedStream = streamInfo ?: throw (lastErr ?: IllegalStateException("No se pudo descargar el audio"))
 
                 // Step 3: Download High-Res Square Cover Art (600x600 JPEG)
                 updateProgress(track.id, 76)
@@ -203,7 +213,7 @@ class YtmDownloadManager(
 
                 // Step 4: Download Synced Lyrics (Word-by-Word TTML / LRC / Plain)
                 updateProgress(track.id, 84)
-                val durSec = if (track.durationSec > 0) track.durationSec else (streamInfo.durationMs / 1000L).toInt()
+                val durSec = if (track.durationSec > 0) track.durationSec else (resolvedStream.durationMs / 1000L).toInt()
                 val enrichedTrack = track.copy(durationSec = durSec)
                 val lyrics = runCatching { lyricsEngine.fetchLyrics(enrichedTrack) }.getOrNull()
 
@@ -220,9 +230,9 @@ class YtmDownloadManager(
 
                 // Step 5: Losslessly unfragment fMP4/HLS-TS -> standard seekable .m4a AND embed cover + lyrics + tags!
                 updateProgress(track.id, 92)
-                val ext = if (!usedHls && streamInfo.isOpus) "webm" else "m4a"
+                val ext = if (!usedHls && resolvedStream.isOpus) "webm" else "m4a"
                 val finalAudioFile = File(targetFolder, "$baseName.$ext")
-                if (usedHls || !streamInfo.isOpus) {
+                if (usedHls || !resolvedStream.isOpus) {
                     val remuxTemp = File(targetFolder, ".${track.id}.mux.m4a")
                     val muxOk = remuxToStandardM4a(rawTemp, remuxTemp)
                     val sourceM4a = if (muxOk && remuxTemp.isFile && remuxTemp.length() > 1024) {
