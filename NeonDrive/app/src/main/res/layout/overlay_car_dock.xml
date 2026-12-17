@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:paddingStart="5dp"
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp"
+    android:paddingEnd="2dp">
+
+    <!-- Expanded CarPlay v3.0 fixed left floating dock with live GPS speed & proximity alert -->
+    <LinearLayout
+        android:id="@+id/dockExpandedContainer"
+        android:layout_width="72dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="5dp">
+
+        <!-- Clock + Live GPS Speed / Proximity Alert badge -->
+        <LinearLayout
+            android:id="@+id/clockContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:id="@+id/tvDockClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="20:32"
+                android:textSize="14.5sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/tvDockSpeed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="0 km/h"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:layout_marginTop="3dp" />
+
+            <TextView
+                android:id="@+id/tvDockThemeBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="✦"
+                android:textSize="10sp"
+                android:includeFontPadding="false"
+                android:visibility="gone"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Google Maps quick button -->
+        <ImageButton
+            android:id="@+id/btnDockMaps"
+            android:layout_width="50dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.96"
+            android:layout_marginBottom="4dp"
+            android:src="@drawable/ic_maps"
+            android:scaleType="centerInside"
+            android:padding="8dp"
+            android:contentDescription="Google Maps" />
+
+        <!-- Subtle divider -->
+        <View
+            android:id="@+id/dockDivider1"
+            android:layout_width="36dp"
+            android:layout_height="1dp"
+            android:layout_marginBottom="4dp" />
+
+        <!-- Music Previous -->
+        <ImageButton
+            android:id="@+id/btnDockPrev"
+            android:layout_width="50dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.92"
+            android:layout_marginBottom="4dp"
+            android:src="@drawable/ic_prev"
+            android:scaleType="centerInside"
+            android:padding="8dp"
+            android:contentDescription="Canción anterior" />
+
+        <!-- Music Play / Pause -->
+        <ImageButton
+            android:id="@+id/btnDockPlayPause"
+            android:layout_width="52dp"
+            android:layout_height="0dp"
+            android:layout_weight="1.05"
+            android:layout_marginBottom="4dp"
+            android:src="@drawable/ic_pause_clean"
+            android:scaleType="centerInside"
+            android:padding="9dp"
+            android:contentDescription="Reproducir o pausar" />
+
+        <!-- Music Next -->
+        <ImageButton
+            android:id="@+id/btnDockNext"
+            android:layout_width="50dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.92"
+            android:layout_marginBottom="4dp"
+            android:src="@drawable/ic_next"
+            android:scaleType="centerInside"
+            android:padding="8dp"
+            android:contentDescription="Siguiente canción" />
+
+        <!-- Quick Volume - / + row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.78"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:id="@+id/btnDockVolDown"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="2dp"
+                android:gravity="center"
+                android:text="−"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/btnDockVolUp"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="2dp"
+                android:gravity="center"
+                android:text="+"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+
+        <!-- Home Dashboard Button -->
+        <ImageButton
+            android:id="@+id/btnDockHome"
+            android:layout_width="50dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.94"
+            android:layout_marginBottom="2dp"
+            android:src="@drawable/ic_home_grid"
+            android:scaleType="centerInside"
+            android:padding="9dp"
+            android:contentDescription="Inicio NeonDrive" />
+
+        <!-- Collapse handle button -->
+        <ImageButton
+            android:id="@+id/btnDockCollapse"
+            android:layout_width="44dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_chevron_left"
+            android:scaleType="centerInside"
+            android:padding="2dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Ocultar barra temporalmente" />
+    </LinearLayout>
+
+    <!-- Collapsed slim edge tab -->
+    <LinearLayout
+        android:id="@+id/dockCollapsedHandle"
+        android:layout_width="24dp"
+        android:layout_height="76dp"
+        android:layout_gravity="center_vertical|start"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivExpandArrow"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_chevron_right"
+            android:contentDescription="Mostrar barra NeonDrive" />
+    </LinearLayout>
+</FrameLayout>

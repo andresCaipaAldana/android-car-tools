@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="12dp"
+    android:viewportWidth="36"
+    android:viewportHeight="12">
+    <!-- Signal bars -->
+    <path android:fillColor="#FFFFFF" android:pathData="M2,8h2v3h-2z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M5.5,6h2v5h-2z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M9,4h2v7h-2z" />
+    <path android:fillColor="#88FFFFFF" android:pathData="M12.5,2h2v9h-2z" />
+    <!-- Battery outline + fill -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:fillColor="#00000000"
+        android:pathData="M19,2.5h12a1.5,1.5 0 0,1 1.5,1.5v4a1.5,1.5 0 0,1 -1.5,1.5h-12a1.5,1.5 0 0,1 -1.5,-1.5v-4a1.5,1.5 0 0,1 1.5,-1.5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M19.5,4h8.5v4h-8.5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M33.2,4.6h1.3v2.8h-1.3z" />
+</vector>

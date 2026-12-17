@@ -1,0 +1,950 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0C0A0E">
+
+    <!-- Subtle ambient Kawarp background behind browse pages -->
+    <com.ytmrs.car.ui.views.KawarpBackdropView
+        android:id="@+id/browseBackdropView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Main App Shell above Player Bar -->
+    <LinearLayout
+        android:id="@+id/mainWorkspace"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="76dp"
+        android:orientation="horizontal">
+
+        <!-- 1:1 Left Collapsible Sidebar -->
+        <LinearLayout
+            android:id="@+id/sidebarContainer"
+            android:layout_width="198dp"
+            android:layout_height="match_parent"
+            android:background="#D8121016"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="10dp">
+
+            <!-- Brand Row: Hamburger + Red YTM Logo + "Music" -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/btnSidebarToggle"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:text="≡"
+                    android:textColor="#F2F0F5"
+                    android:textSize="20sp" />
+
+                <ImageView
+                    android:id="@+id/imgBrandLogo"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="6dp"
+                    android:src="@drawable/ic_ytm_logo" />
+
+                <TextView
+                    android:id="@+id/txtBrandTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:singleLine="true"
+                    android:text="Music"
+                    android:textColor="#F2F0F5"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Primary Nav Pills -->
+            <LinearLayout
+                android:id="@+id/navListContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/navHome"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:id="@+id/iconNavHome"
+                        android:layout_width="22dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="#F2F0F5"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/lblNavHome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:singleLine="true"
+                        android:text="Home"
+                        android:textColor="#F2F0F5"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navExplore"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:id="@+id/iconNavExplore"
+                        android:layout_width="22dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="#B2ACBA"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/lblNavExplore"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:singleLine="true"
+                        android:text="Explore"
+                        android:textColor="#B2ACBA"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navLibrary"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:id="@+id/iconNavLibrary"
+                        android:layout_width="22dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="#B2ACBA"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/lblNavLibrary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:singleLine="true"
+                        android:text="Library"
+                        android:textColor="#B2ACBA"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navDownloads"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="10dp">
+
+                    <TextView
+                        android:id="@+id/iconNavDownloads"
+                        android:layout_width="22dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="#B2ACBA"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/lblNavDownloads"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:singleLine="true"
+                        android:text="Downloads"
+                        android:textColor="#B2ACBA"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/badgeDownloadsCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="20dp"
+                        android:gravity="center"
+                        android:minWidth="22dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:text="0"
+                        android:textColor="#F2F0F5"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:id="@+id/sidebarDivider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="8dp"
+                android:background="#1FFFFFFF" />
+
+            <!-- Import Playlist by URL/ID (Zero Google login risk!) + Saved Playlists -->
+            <LinearLayout
+                android:id="@+id/btnImportPlaylist"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <TextView
+                    android:id="@+id/iconImportPlaylist"
+                    android:layout_width="20dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/lblImportPlaylist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:singleLine="true"
+                    android:text="Importar Playlist"
+                    android:textColor="#F2F0F5"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <ScrollView
+                android:id="@+id/sidebarPlaylistsScroll"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="6dp"
+                android:layout_weight="1"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/sidebarSavedList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <!-- Settings & 30 Themes Button at bottom of sidebar -->
+            <LinearLayout
+                android:id="@+id/btnSidebarSettings"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="10dp">
+
+                <TextView
+                    android:id="@+id/iconSettings"
+                    android:layout_width="22dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="#B2ACBA"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/lblSettings"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:singleLine="true"
+                    android:text="Temas (30)"
+                    android:textColor="#B2ACBA"
+                    android:textSize="13.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Right Browse Content Area -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- 1:1 Top Navigation & Search Bar -->
+            <LinearLayout
+                android:id="@+id/topChromeBar"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    android:id="@+id/btnNavBack"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btnNavRefresh"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:gravity="center"
+                    android:text="↻"
+                    android:textColor="#B2ACBA"
+                    android:textSize="17sp" />
+
+                <!-- Pill Search Input -->
+                <LinearLayout
+                    android:id="@+id/searchPillContainer"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="10dp">
+
+                    <TextView
+                        android:id="@+id/iconSearchBox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="#8E8898"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/editSearch"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:background="@android:color/transparent"
+                        android:hint="Search songs, albums, artists or paste playlist link…"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:singleLine="true"
+                        android:textColor="#F2F0F5"
+                        android:textColorHint="#8A8494"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/btnClearSearch"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:gravity="center"
+                        android:textColor="#B2ACBA"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Active Download Status Pill -->
+                <TextView
+                    android:id="@+id/pillActiveDownload"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="8dp"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11.5sp"
+                    android:visibility="gone" />
+
+                <!-- Quick Hi-Fi & Equalizer Pill -->
+                <TextView
+                    android:id="@+id/btnQuickEq"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:gravity="center"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:singleLine="true"
+                    android:text="Hi-Fi EQ"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+
+                <!-- Quick Theme Pill -->
+                <TextView
+                    android:id="@+id/btnQuickTheme"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:text="Apple Music"
+                    android:textColor="#F2F0F5"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Loading Indicator + Dynamic Page ScrollView -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ScrollView
+                    android:id="@+id/pageScrollView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingStart="18dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="24dp">
+
+                    <LinearLayout
+                        android:id="@+id/pageContentContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+
+                <ProgressBar
+                    android:id="@+id/pageLoadingSpinner"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="#FF3048"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ========================================================================= -->
+    <!-- 1:1 FULL-SCREEN NOW PLAYING + KARAOKE OVERLAY SHEET (hero.webp & themes) -->
+    <!-- Slides up cleanly above the persistent Bottom Player Bar!                 -->
+    <!-- ========================================================================= -->
+    <FrameLayout
+        android:id="@+id/nowPlayingSheet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="76dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.ytmrs.car.ui.views.KawarpBackdropView
+            android:id="@+id/npBackdropView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="26dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="10dp">
+
+            <!-- Top Toolbar inside Now Playing: Offline/Codec Badge + Lyrics | Up next | Related tabs -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/npSourceBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="26dp"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="YouTube Music • AAC"
+                    android:textColor="#D8F2F0F5"
+                    android:textSize="11sp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- Segmented Pill Tabs: Lyrics | Up next | Related -->
+                <LinearLayout
+                    android:id="@+id/npTabGroup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="2dp">
+
+                    <TextView
+                        android:id="@+id/tabNpLyrics"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Lyrics"
+                        android:textColor="#141218"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tabNpQueue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Up next"
+                        android:textColor="#D0F2F0F5"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/tabNpRelated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Related"
+                        android:textColor="#D0F2F0F5"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnNpTheme"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="10dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/btnNpDownload"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/btnNpCollapse"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <!-- Split Content: Left Big Cover + Title/Artist | Right Karaoke Lyrics / Queue / Related -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- Left Column: High-Res Album Cover (or Spinning Vinyl) + Track Title & Artist -->
+                <LinearLayout
+                    android:id="@+id/npLeftCoverCol"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="0.43"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingEnd="18dp">
+
+                    <com.ytmrs.car.ui.views.NowPlayingCoverView
+                        android:id="@+id/npCoverView"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:id="@+id/npMetaUnderCover"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="6dp"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/npSongTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Selecciona una canción"
+                                android:textColor="#FFFFFF"
+                                android:textSize="21sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/npExplicitBadge"
+                                android:layout_width="17dp"
+                                android:layout_height="17dp"
+                                android:layout_marginStart="7dp"
+                                android:background="#40FFFFFF"
+                                android:gravity="center"
+                                android:text="E"
+                                android:textColor="#FFFFFF"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/npSongArtist"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="YouTube Music"
+                            android:textColor="#B8F2F0F5"
+                            android:textSize="14.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Right Column: Karaoke Lyrics | Up Next Queue | Related -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="0.57">
+
+                    <com.ytmrs.car.ui.views.KaraokeLyricsView
+                        android:id="@+id/karaokeLyricsView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <ScrollView
+                        android:id="@+id/npQueueScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:id="@+id/npQueueContainer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="8dp" />
+                    </ScrollView>
+
+                    <ScrollView
+                        android:id="@+id/npRelatedScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:id="@+id/npRelatedContainer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="8dp" />
+                    </ScrollView>
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ========================================================================= -->
+    <!-- 1:1 PERSISTENT BOTTOM PLAYER BAR (Exact hero.webp layout)                 -->
+    <!-- ========================================================================= -->
+    <LinearLayout
+        android:id="@+id/bottomPlayerBar"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_gravity="bottom"
+        android:background="#EE0E0C12"
+        android:orientation="vertical">
+
+        <!-- Thin Edge-to-Edge Seek Bar along top of Player Bar -->
+        <SeekBar
+            android:id="@+id/playerSeekBar"
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:layout_marginTop="-4dp"
+            android:max="1000"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:progress="0"
+            android:progressBackgroundTint="#33FFFFFF"
+            android:progressTint="#FFFFFF"
+            android:splitTrack="false"
+            android:thumbTint="#FFFFFF" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <!-- Left Transport Controls: Shuffle, Prev, White Circle Play/Pause, Next, Repeat -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnShuffle"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:gravity="center"
+                    android:textColor="#8E8898"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/btnPrev"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="2dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="18sp" />
+
+                <FrameLayout
+                    android:id="@+id/btnPlayPauseCircle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp">
+
+                    <TextView
+                        android:id="@+id/iconPlayPause"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:textColor="#0F0E13"
+                        android:textSize="17sp" />
+
+                    <ProgressBar
+                        android:id="@+id/playerBufferingRing"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:indeterminateTint="#0F0E13"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/btnNext"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnRepeat"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="2dp"
+                    android:gravity="center"
+                    android:textColor="#8E8898"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- Center Song Metadata + Quick Like & Offline Download Buttons -->
+            <LinearLayout
+                android:id="@+id/barSongCenterCard"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/barCoverThumb"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="#26222E"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_ytm_logo" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="11dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/barSongTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="ytm-rs listo"
+                            android:textColor="#F2F0F5"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/barExplicitBadge"
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_marginStart="6dp"
+                            android:background="#38FFFFFF"
+                            android:gravity="center"
+                            android:text="E"
+                            android:textColor="#F2F0F5"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/barSongSubtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Toca cualquier canción o descarga para escuchar sin internet"
+                        android:textColor="#A8A2B2"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnBarLike"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:gravity="center"
+                    android:textColor="#B2ACBA"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btnBarDownload"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:gravity="center"
+                    android:textColor="#B2ACBA"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btnBarMenu"
+                    android:layout_width="34dp"
+                    android:layout_height="36dp"
+                    android:gravity="center"
+                    android:textColor="#B2ACBA"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- Right Controls: Timestamp, Volume, Lyrics Toggle, Queue Toggle, Expand/Collapse -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/txtTimeProgress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:text="0:00 / 0:00"
+                    android:textColor="#A8A2B2"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnVolDown"
+                    android:layout_width="32dp"
+                    android:layout_height="34dp"
+                    android:gravity="center"
+                    android:text="🔉"
+                    android:textColor="#B2ACBA"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnVolUp"
+                    android:layout_width="32dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:gravity="center"
+                    android:text="🔊"
+                    android:textColor="#B2ACBA"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnToggleLyrics"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btnToggleQueue"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:gravity="center"
+                    android:textColor="#B2ACBA"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/btnExpandNowPlaying"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:gravity="center"
+                    android:textColor="#F2F0F5"
+                    android:textSize="17sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

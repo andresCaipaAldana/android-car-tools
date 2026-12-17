@@ -1,0 +1,20 @@
+# Upstream reference repo (not part of this repository)
+ytm-rs/
+
+# Compiled APKs and build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+**/build/
+**/.gradle/
+**/local.properties
+**/*.iml
+.idea/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.part

@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.NeonDrive" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">#FF0B0E17</item>
+        <item name="colorPrimary">#FF0A84FF</item>
+        <item name="colorPrimaryVariant">#FF0060DF</item>
+        <item name="colorSecondary">#FF30D158</item>
+        <item name="android:statusBarColor">#FF0B0E17</item>
+        <item name="android:navigationBarColor">#FF0B0E17</item>
+    </style>
+</resources>

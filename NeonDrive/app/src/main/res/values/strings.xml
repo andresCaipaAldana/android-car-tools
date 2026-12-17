@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">NeonDrive</string>
+    <string name="media_listener_label">NeonDrive – Control Multimedia</string>
+    <string name="overlay_channel_name">Barra lateral NeonDrive</string>
+    <string name="overlay_notification_title">NeonDrive activo sobre Google Maps</string>
+    <string name="overlay_notification_text">Barra lateral estilo CarPlay lista para controlar tu música</string>
+    <string name="search_maps_hint">Buscar lugar o dirección en Google Maps…</string>
+    <string name="bt_music_default_title">Música Bluetooth</string>
+    <string name="bt_music_default_artist">iPhone • Toca los controles para manejar tu música</string>
+</resources>
