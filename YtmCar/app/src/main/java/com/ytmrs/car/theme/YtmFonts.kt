@@ -82,6 +82,7 @@ object YtmFonts {
         const val REPEAT = "\uE146"
         const val REPEAT_1 = "\uE1FD"
         const val VOLUME_2 = "\uE1AB"
+        const val VOLUME_1 = "\uE1AA"
         const val VOLUME_X = "\uE1AC"
         const val HEART = "\uE0F2"
         const val THUMBS_DOWN = "\uE189"

@@ -43,6 +43,11 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
     }
 
     private enum class NpTab { LYRICS, QUEUE, RELATED }
+    private enum class DownloadsFilter { ALBUMS, ARTISTS, SONGS }
+
+    private var downloadsFilter: DownloadsFilter = DownloadsFilter.ALBUMS
+    private var selectedOfflineAlbumKey: String? = null
+    private var selectedOfflineArtistKey: String? = null
 
     private lateinit var b: ActivityYtmMainBinding
     private lateinit var player: YtmPlayerController
@@ -156,6 +161,12 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
 
         b.btnRepeat.typeface = lucide
         b.btnRepeat.text = YtmFonts.Icon.REPEAT
+
+        b.btnVolDown.typeface = lucide
+        b.btnVolDown.text = YtmFonts.Icon.VOLUME_1
+
+        b.btnVolUp.typeface = lucide
+        b.btnVolUp.text = YtmFonts.Icon.VOLUME_2
 
         b.btnBarLike.typeface = lucide
         b.btnBarLike.text = YtmFonts.Icon.HEART
@@ -272,6 +283,17 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
         b.barSongSubtitle.setTextColor(barDim)
         b.btnPrev.setTextColor(barInk)
         b.btnNext.setTextColor(barInk)
+        val volPillBg = roundedDrawable(
+            if (barLight) Color.argb(24, 0, 0, 0) else Color.argb(38, 255, 255, 255),
+            12f
+        )
+        b.btnVolDown.background = volPillBg
+        b.btnVolDown.setTextColor(barInk)
+        b.btnVolUp.background = roundedDrawable(
+            if (barLight) Color.argb(24, 0, 0, 0) else Color.argb(38, 255, 255, 255),
+            12f
+        )
+        b.btnVolUp.setTextColor(barInk)
         b.txtTimeProgress.setTextColor(barDim)
         b.btnPlayPauseCircle.background = circleDrawable(if (barLight) Color.rgb(20, 18, 26) else Color.WHITE)
         b.iconPlayPause.setTextColor(if (barLight) Color.WHITE else Color.rgb(15, 14, 19))
@@ -828,11 +850,292 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
             return
         }
 
-        val tracks = downloads.map { it.track }
-        container.addView(buildListActionBar(tracks, null, null, showDownloadAll = false))
+        val albumGroups = groupDownloadsByAlbum(downloads)
+        val artistGroups = groupDownloadsByArtist(downloads)
 
-        downloads.forEachIndexed { idx, entry ->
-            container.addView(buildTrackRow(entry.track, tracks, idx, offlineEntry = entry))
+        // Sub-filter chips: Álbumes (Galería) | Artistas (Galería) | Todas las canciones
+        val filterChips = listOf(
+            YtmChip("💿 Álbumes (${albumGroups.size})", "ALBUMS", downloadsFilter == DownloadsFilter.ALBUMS),
+            YtmChip("🎤 Artistas (${artistGroups.size})", "ARTISTS", downloadsFilter == DownloadsFilter.ARTISTS),
+            YtmChip("🎵 Canciones (${downloads.size})", "SONGS", downloadsFilter == DownloadsFilter.SONGS)
+        )
+        container.addView(buildChipsRow(filterChips) { chip ->
+            downloadsFilter = when (chip.params) {
+                "ARTISTS" -> DownloadsFilter.ARTISTS
+                "SONGS" -> DownloadsFilter.SONGS
+                else -> DownloadsFilter.ALBUMS
+            }
+            selectedOfflineAlbumKey = null
+            selectedOfflineArtistKey = null
+            renderCurrentRouteCachedOrReload()
+        })
+
+        when (downloadsFilter) {
+            DownloadsFilter.ALBUMS -> {
+                val chosenKey = selectedOfflineAlbumKey
+                val chosenEntries = if (chosenKey != null) albumGroups[chosenKey] else null
+                if (chosenKey != null && !chosenEntries.isNullOrEmpty()) {
+                    renderOfflineGroupDetail(
+                        container = container,
+                        groupTitle = chosenKey,
+                        groupSubtitle = "${chosenEntries.first().track.artist} • ${chosenEntries.size} canciones offline",
+                        entries = chosenEntries,
+                        backLabel = "← Volver a Álbumes",
+                        roundCover = false
+                    ) {
+                        selectedOfflineAlbumKey = null
+                        renderCurrentRouteCachedOrReload()
+                    }
+                } else {
+                    val allTracks = downloads.map { it.track }
+                    container.addView(buildListActionBar(allTracks, null, null, showDownloadAll = false))
+                    container.addView(buildOfflineGalleryGrid(albumGroups, round = false) { key ->
+                        selectedOfflineAlbumKey = key
+                        renderCurrentRouteCachedOrReload()
+                    })
+                }
+            }
+            DownloadsFilter.ARTISTS -> {
+                val chosenKey = selectedOfflineArtistKey
+                val chosenEntries = if (chosenKey != null) artistGroups[chosenKey] else null
+                if (chosenKey != null && !chosenEntries.isNullOrEmpty()) {
+                    renderOfflineGroupDetail(
+                        container = container,
+                        groupTitle = chosenKey,
+                        groupSubtitle = "${chosenEntries.size} canciones descargadas offline",
+                        entries = chosenEntries,
+                        backLabel = "← Volver a Artistas",
+                        roundCover = true
+                    ) {
+                        selectedOfflineArtistKey = null
+                        renderCurrentRouteCachedOrReload()
+                    }
+                } else {
+                    val allTracks = downloads.map { it.track }
+                    container.addView(buildListActionBar(allTracks, null, null, showDownloadAll = false))
+                    container.addView(buildOfflineGalleryGrid(artistGroups, round = true) { key ->
+                        selectedOfflineArtistKey = key
+                        renderCurrentRouteCachedOrReload()
+                    })
+                }
+            }
+            DownloadsFilter.SONGS -> {
+                val tracks = downloads.map { it.track }
+                container.addView(buildListActionBar(tracks, null, null, showDownloadAll = false))
+                downloads.forEachIndexed { idx, entry ->
+                    container.addView(buildTrackRow(entry.track, tracks, idx, offlineEntry = entry))
+                }
+            }
+        }
+    }
+
+    private fun groupDownloadsByAlbum(downloads: List<DownloadedEntry>): LinkedHashMap<String, List<DownloadedEntry>> {
+        val grouped = LinkedHashMap<String, MutableList<DownloadedEntry>>()
+        for (e in downloads) {
+            val key = e.listTitle?.takeIf { it.isNotBlank() }
+                ?: e.track.album?.takeIf { it.isNotBlank() }
+                ?: "Sencillos descargados"
+            grouped.getOrPut(key) { mutableListOf() }.add(e)
+        }
+        val out = LinkedHashMap<String, List<DownloadedEntry>>()
+        grouped.entries.sortedByDescending { it.value.size }.forEach { (k, v) -> out[k] = v }
+        return out
+    }
+
+    private fun groupDownloadsByArtist(downloads: List<DownloadedEntry>): LinkedHashMap<String, List<DownloadedEntry>> {
+        val grouped = LinkedHashMap<String, MutableList<DownloadedEntry>>()
+        for (e in downloads) {
+            val primaryArtist = e.track.artist
+                .substringBefore(",")
+                .substringBefore(" y ")
+                .substringBefore(" & ")
+                .trim()
+                .ifBlank { "Artista desconocido" }
+            grouped.getOrPut(primaryArtist) { mutableListOf() }.add(e)
+        }
+        val out = LinkedHashMap<String, List<DownloadedEntry>>()
+        grouped.entries.sortedByDescending { it.value.size }.forEach { (k, v) -> out[k] = v }
+        return out
+    }
+
+    private fun buildOfflineGalleryGrid(
+        groups: Map<String, List<DownloadedEntry>>,
+        round: Boolean,
+        onOpenGroup: (String) -> Unit
+    ): LinearLayout {
+        val light = player.libraryStore.lightMode
+        val preset = themeManager.getPreset(player.libraryStore.themeId)
+        val ink = themeManager.textPrimary(light)
+        val dim = themeManager.textDim(light)
+        val cols = 4
+        val wrapper = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(12))
+        }
+        var row: LinearLayout? = null
+        val keys = groups.keys.toList()
+        for ((idx, key) in keys.withIndex()) {
+            val items = groups[key] ?: continue
+            val first = items.first()
+            if (idx % cols == 0) {
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = dp(16)
+                    }
+                }
+                wrapper.addView(row)
+            }
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(12)
+                }
+                setOnClickListener { onOpenGroup(key) }
+            }
+            val imgFrame = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(156), dp(156)).apply {
+                    if (round) gravity = Gravity.CENTER_HORIZONTAL
+                }
+            }
+            val cover = ImageView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setBackgroundColor(if (light) Color.rgb(225, 222, 232) else Color.rgb(32, 28, 40))
+            }
+            clipRounded(cover, if (round) 90f else preset.cardRadiusDp)
+            player.imageCache.loadInto(cover, first.track.highResThumbUrl, first.coverPath, 320)
+            imgFrame.addView(cover)
+
+            // Song count badge on album/artist cover
+            imgFrame.addView(TextView(this).apply {
+                text = "${items.size} ♪"
+                textSize = 11f
+                typeface = YtmFonts.uiBold(context)
+                setTextColor(Color.WHITE)
+                setPadding(dp(7), dp(3), dp(7), dp(3))
+                background = roundedDrawable(Color.argb(195, 16, 14, 22), 10f)
+                layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
+                    marginEnd = dp(7)
+                    bottomMargin = dp(7)
+                }
+            })
+            card.addView(imgFrame)
+
+            card.addView(TextView(this).apply {
+                text = key
+                textSize = 13.5f
+                setTextColor(ink)
+                typeface = YtmFonts.uiBold(context)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = if (round) Gravity.CENTER_HORIZONTAL else Gravity.START
+                setPadding(0, dp(7), 0, 0)
+            })
+            val subText = if (round) {
+                "${items.size} ${if (items.size == 1) "canción" else "canciones"} offline"
+            } else {
+                val artistLbl = first.track.artist.takeIf { it.isNotBlank() && it != "YouTube Music" } ?: "${items.size} pistas"
+                "$artistLbl • ${items.size} offline"
+            }
+            card.addView(TextView(this).apply {
+                text = subText
+                textSize = 11.5f
+                setTextColor(dim)
+                typeface = YtmFonts.uiRegular(context)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = if (round) Gravity.CENTER_HORIZONTAL else Gravity.START
+            })
+            row?.addView(card)
+        }
+        val rem = keys.size % cols
+        if (rem != 0 && row != null) {
+            repeat(cols - rem) {
+                row.addView(Space(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(10), 1f).apply { marginEnd = dp(12) }
+                })
+            }
+        }
+        return wrapper
+    }
+
+    private fun renderOfflineGroupDetail(
+        container: LinearLayout,
+        groupTitle: String,
+        groupSubtitle: String,
+        entries: List<DownloadedEntry>,
+        backLabel: String,
+        roundCover: Boolean,
+        onBack: () -> Unit
+    ) {
+        val light = player.libraryStore.lightMode
+        val ink = themeManager.textPrimary(light)
+        val dim = themeManager.textDim(light)
+
+        // Back pill
+        container.addView(TextView(this).apply {
+            text = backLabel
+            textSize = 13f
+            typeface = YtmFonts.uiSemiBold(context)
+            setTextColor(ink)
+            setPadding(dp(12), dp(7), dp(14), dp(7))
+            background = roundedDrawable(if (light) Color.argb(20, 0, 0, 0) else Color.argb(34, 255, 255, 255), 14f)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(12)
+            }
+            setOnClickListener { onBack() }
+        })
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(14))
+        }
+        val coverImg = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(130), dp(130))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(Color.rgb(34, 30, 42))
+        }
+        clipRounded(coverImg, if (roundCover) 70f else 12f)
+        val first = entries.first()
+        player.imageCache.loadInto(coverImg, first.track.highResThumbUrl, first.coverPath, 400)
+        headerRow.addView(coverImg)
+
+        val metaCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(16)
+            }
+        }
+        metaCol.addView(TextView(this).apply {
+            text = if (roundCover) "ARTISTA OFFLINE" else "ÁLBUM OFFLINE"
+            textSize = 11f
+            setTextColor(Color.rgb(46, 204, 113))
+            typeface = YtmFonts.uiBold(context)
+        })
+        metaCol.addView(TextView(this).apply {
+            text = groupTitle
+            textSize = 22f
+            setTextColor(ink)
+            typeface = YtmFonts.uiBold(context)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        })
+        metaCol.addView(TextView(this).apply {
+            text = groupSubtitle
+            textSize = 13f
+            setTextColor(dim)
+            typeface = YtmFonts.uiRegular(context)
+            setPadding(0, dp(2), 0, dp(8))
+        })
+        val tracks = entries.map { it.track }
+        metaCol.addView(buildListActionBar(tracks, null, null, showDownloadAll = false))
+        headerRow.addView(metaCol)
+        container.addView(headerRow)
+
+        entries.forEachIndexed { idx, entry ->
+            container.addView(buildTrackRow(entry.track, tracks, idx, showTrackNumber = !roundCover, offlineEntry = entry))
         }
     }
 
@@ -1810,6 +2113,8 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
         b.playerBufferingRing.visibility = if (isBuffering) View.VISIBLE else View.GONE
         b.iconPlayPause.visibility = if (isBuffering) View.INVISIBLE else View.VISIBLE
         b.iconPlayPause.text = if (isPlaying) YtmFonts.Icon.PAUSE else YtmFonts.Icon.PLAY
+        // Optical centering: the Play triangle sits ~1.5dp left visually without a tiny horizontal nudge
+        b.iconPlayPause.translationX = if (isPlaying) 0f else (1.5f * resources.displayMetrics.density)
 
         b.browseBackdropView.setPlaying(isPlaying)
         b.npBackdropView.setPlaying(isPlaying)
