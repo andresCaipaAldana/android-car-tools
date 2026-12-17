@@ -889,10 +889,17 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
                 } else {
                     val allTracks = downloads.map { it.track }
                     container.addView(buildListActionBar(allTracks, null, null, showDownloadAll = false))
-                    container.addView(buildOfflineGalleryGrid(albumGroups, round = false) { key ->
-                        selectedOfflineAlbumKey = key
-                        renderCurrentRouteCachedOrReload()
-                    })
+                    container.addView(buildOfflineGalleryGrid(
+                        groups = albumGroups,
+                        round = false,
+                        onOpenGroup = { key ->
+                            selectedOfflineAlbumKey = key
+                            renderCurrentRouteCachedOrReload()
+                        },
+                        onLongPressGroup = { key, items ->
+                            confirmDeleteOfflineGroup(key, items, isArtist = false)
+                        }
+                    ))
                 }
             }
             DownloadsFilter.ARTISTS -> {
@@ -913,10 +920,17 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
                 } else {
                     val allTracks = downloads.map { it.track }
                     container.addView(buildListActionBar(allTracks, null, null, showDownloadAll = false))
-                    container.addView(buildOfflineGalleryGrid(artistGroups, round = true) { key ->
-                        selectedOfflineArtistKey = key
-                        renderCurrentRouteCachedOrReload()
-                    })
+                    container.addView(buildOfflineGalleryGrid(
+                        groups = artistGroups,
+                        round = true,
+                        onOpenGroup = { key ->
+                            selectedOfflineArtistKey = key
+                            renderCurrentRouteCachedOrReload()
+                        },
+                        onLongPressGroup = { key, items ->
+                            confirmDeleteOfflineGroup(key, items, isArtist = true)
+                        }
+                    ))
                 }
             }
             DownloadsFilter.SONGS -> {
@@ -961,7 +975,8 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
     private fun buildOfflineGalleryGrid(
         groups: Map<String, List<DownloadedEntry>>,
         round: Boolean,
-        onOpenGroup: (String) -> Unit
+        onOpenGroup: (String) -> Unit,
+        onLongPressGroup: (String, List<DownloadedEntry>) -> Unit
     ): LinearLayout {
         val light = player.libraryStore.lightMode
         val preset = themeManager.getPreset(player.libraryStore.themeId)
@@ -992,6 +1007,10 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
                     marginEnd = dp(12)
                 }
                 setOnClickListener { onOpenGroup(key) }
+                setOnLongClickListener {
+                    onLongPressGroup(key, items)
+                    true
+                }
             }
             val imgFrame = FrameLayout(this).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(156), dp(156)).apply {
@@ -1130,13 +1149,55 @@ class YtmMainActivity : AppCompatActivity(), YtmPlayerController.Listener, YtmDo
             setPadding(0, dp(2), 0, dp(8))
         })
         val tracks = entries.map { it.track }
-        metaCol.addView(buildListActionBar(tracks, null, null, showDownloadAll = false))
+        val actionBar = buildListActionBar(tracks, null, null, showDownloadAll = false)
+        val deleteBtn = buildActionPill(
+            icon = YtmFonts.Icon.TRASH_2,
+            label = if (roundCover) "Eliminar artista" else "Eliminar álbum",
+            bgColor = Color.argb(46, 239, 68, 68),
+            fgColor = Color.rgb(252, 165, 165)
+        ) {
+            confirmDeleteOfflineGroup(groupTitle, entries, isArtist = roundCover) {
+                onBack()
+            }
+        }
+        actionBar.addView(deleteBtn)
+        metaCol.addView(actionBar)
         headerRow.addView(metaCol)
         container.addView(headerRow)
 
         entries.forEachIndexed { idx, entry ->
             container.addView(buildTrackRow(entry.track, tracks, idx, showTrackNumber = !roundCover, offlineEntry = entry))
         }
+    }
+
+    private fun confirmDeleteOfflineGroup(
+        groupTitle: String,
+        entries: List<DownloadedEntry>,
+        isArtist: Boolean,
+        onDeleted: (() -> Unit)? = null
+    ) {
+        if (entries.isEmpty()) return
+        val totalMb = String.format(Locale.US, "%.1f MB", entries.sumOf { it.sizeBytes } / (1024.0 * 1024.0))
+        val title = if (isArtist) "¿Eliminar canciones de $groupTitle?" else "¿Eliminar álbum completo?"
+        val msg = "Se eliminarán ${entries.size} ${if (entries.size == 1) "canción" else "canciones"} ($totalMb) de \"$groupTitle\" del almacenamiento offline (audio, portadas y letras)."
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(msg)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Eliminar todo") { _, _ ->
+                val count = player.downloadManager.deleteDownloads(entries.map { it.track.id })
+                Toast.makeText(
+                    this,
+                    "Eliminadas $count canciones de \"$groupTitle\" ($totalMb liberados)",
+                    Toast.LENGTH_SHORT
+                ).show()
+                if (onDeleted != null) {
+                    onDeleted()
+                } else {
+                    renderCurrentRouteCachedOrReload()
+                }
+            }
+            .show()
     }
 
     private fun renderCollectionHeaderAndTracks(col: YtmCollection) {

@@ -125,12 +125,42 @@ class YtmDownloadManager(
     @Synchronized
     fun deleteDownload(videoId: String) {
         val entry = entries.remove(videoId) ?: return
-        runCatching { File(entry.audioPath).delete() }
+        deleteEntryFiles(entry)
+        saveIndex()
+        notifyStateChanged()
+    }
+
+    @Synchronized
+    fun deleteDownloads(videoIds: Collection<String>): Int {
+        var removed = 0
+        for (videoId in videoIds) {
+            val entry = entries.remove(videoId) ?: continue
+            deleteEntryFiles(entry)
+            removed++
+        }
+        if (removed > 0) {
+            saveIndex()
+            notifyStateChanged()
+        }
+        return removed
+    }
+
+    private fun deleteEntryFiles(entry: DownloadedEntry) {
+        val audioFile = File(entry.audioPath)
+        val parentDir = audioFile.parentFile
+        runCatching { audioFile.delete() }
         runCatching { if (entry.lrcPath.isNotBlank()) File(entry.lrcPath).delete() }
         runCatching { if (entry.coverPath.isNotBlank()) File(entry.coverPath).delete() }
         runCatching { if (entry.lyricsJsonPath.isNotBlank()) File(entry.lyricsJsonPath).delete() }
-        saveIndex()
-        notifyStateChanged()
+        // Clean up empty album subfolder inside rootDownloadDir
+        if (parentDir != null && parentDir != rootDownloadDir && parentDir.isDirectory) {
+            runCatching {
+                val remaining = parentDir.listFiles()
+                if (remaining != null && remaining.isEmpty()) {
+                    parentDir.delete()
+                }
+            }
+        }
     }
 
     fun enqueueCollection(tracks: List<YtmTrack>, listId: String?, listTitle: String?) {
